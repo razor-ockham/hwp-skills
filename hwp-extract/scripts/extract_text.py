@@ -32,6 +32,65 @@ import xml.etree.ElementTree as ET
 NS_P = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 
 
+def _find_kordoc(input_path=None):
+    """Locate the kordoc executable: KORDOC_BIN, then PATH, then node_modules/.bin.
+
+    Some sandboxed environments (e.g. Claude Cowork) install kordoc as a local
+    (non-global) npm package without ever adding it to PATH -- and PATH edits
+    there don't persist across command invocations anyway, so relying on PATH
+    alone fails. Failing to find kordoc silently downgrades the whole extraction
+    to a different engine with different paragraph granularity, so the search is
+    deliberately broad:
+
+      1. KORDOC_BIN, if set -- an explicit override that wins over everything
+         (raises if it points at a missing file rather than quietly moving on).
+      2. PATH.
+      3. node_modules/.bin/kordoc(.cmd/.ps1), walking up to 6 levels from the
+         input file's directory, then the cwd, then this script's directory.
+         The input file's directory is checked first because the caller may run
+         from anywhere (an output folder, a temp dir) while the document -- and
+         the npm install beside it -- lives in the connected project folder.
+
+    When BOTH the input file and the cwd are outside the npm install folder,
+    step 3 cannot reach it; KORDOC_BIN is the only way in.
+    """
+    env_override = os.environ.get("KORDOC_BIN")
+    if env_override:
+        if not os.path.isfile(env_override):
+            raise FileNotFoundError(
+                f"KORDOC_BIN points at a missing file: {env_override}")
+        return env_override
+
+    found = shutil.which("kordoc")
+    if found:
+        return found
+
+    candidate_names = ["kordoc", "kordoc.cmd", "kordoc.ps1"]
+    start_dirs = []
+    if input_path:
+        start_dirs.append(os.path.dirname(os.path.abspath(input_path)))
+    start_dirs.append(os.getcwd())
+    start_dirs.append(os.path.dirname(os.path.abspath(__file__)))
+
+    seen = set()
+    for start in start_dirs:
+        if start in seen:
+            continue
+        seen.add(start)
+        d = start
+        for _ in range(6):
+            bin_dir = os.path.join(d, "node_modules", ".bin")
+            for name in candidate_names:
+                candidate = os.path.join(bin_dir, name)
+                if os.path.isfile(candidate):
+                    return candidate
+            parent = os.path.dirname(d)
+            if parent == d:
+                break
+            d = parent
+    return None
+
+
 def extract_kordoc(path):
     """.hwp/.hwpx via the kordoc CLI -- the primary path for both formats.
 
@@ -39,14 +98,17 @@ def extract_kordoc(path):
     may be in different formats, so both sides must be split at the same
     granularity. kordoc keeps a table row on one line; the XML fallback splits
     every cell onto its own line. Mixing the two engines makes the diff
-    meaningless (measured: comparing one document against itself across engines
-    flagged all ~1250 paragraphs as changed).
+    meaningless (see diff_docs.py's docstring for a measured example).
 
-    Raises FileNotFoundError if kordoc isn't on PATH so callers can fall back.
+    Raises FileNotFoundError if kordoc isn't on PATH or nearby node_modules/.bin
+    so callers can fall back.
     """
-    kordoc_exe = shutil.which("kordoc")
+    kordoc_exe = _find_kordoc(path)
     if not kordoc_exe:
-        raise FileNotFoundError("kordoc executable not found on PATH")
+        raise FileNotFoundError(
+            "kordoc executable not found on PATH or in nearby node_modules/.bin "
+            "(set KORDOC_BIN to override)"
+        )
 
     tmpdir = tempfile.mkdtemp(prefix="kordoc_extract_")
     try:
@@ -121,11 +183,23 @@ def extract_hwp_com(path):
     return paragraphs
 
 
+def _kordoc_pinned():
+    """True when the operator pinned a specific kordoc via KORDOC_BIN.
+
+    Pinning is an explicit "use this engine" instruction, so falling back to a
+    different engine behind the operator's back would contradict it -- and the
+    fallback changes paragraph granularity, which silently invalidates diffs.
+    """
+    return bool(os.environ.get("KORDOC_BIN"))
+
+
 def extract_hwp(path):
     """.hwp dispatcher: kordoc first, 한글 COM if kordoc is unavailable."""
     try:
         return extract_kordoc(path)
     except Exception as e:
+        if _kordoc_pinned():
+            raise
         print(f"WARN: kordoc 추출 실패({e}) -- 한컴 COM 방식으로 전환합니다.", file=sys.stderr)
         return extract_hwp_com(path)
 
@@ -140,6 +214,8 @@ def extract_hwpx(path):
     try:
         return extract_kordoc(path)
     except Exception as e:
+        if _kordoc_pinned():
+            raise
         print(f"WARN: kordoc 추출 실패({e}) -- zip+XML 방식으로 전환합니다. "
               f"다른 형식 문서와 비교할 예정이면 양쪽을 같은 방식으로 추출하세요.",
               file=sys.stderr)

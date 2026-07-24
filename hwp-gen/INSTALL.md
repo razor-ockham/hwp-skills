@@ -1,7 +1,41 @@
 # hwp-gen 설치 가이드
 
+## 처음이라면 이 순서로 읽으세요
+
+비개발자라면 `쉬운설명서.md`부터 읽으세요. 이 문서는 설치 단계만 상세히 다룹니다. 설치 후 사용법·주의점은 `MANUAL.md`를 보세요.
+
 이 스킬이 정상 작동하려면 아래 프로그램들이 PC에 설치되어 있어야 합니다.
 전제 환경: **Windows + Claude Code**. (문서 생성 기능 자체는 Mac/Linux에서도 동작합니다.)
+
+## Claude Desktop(Cowork)에서도 되나요?
+
+**됩니다 — 실제로 공문 생성(lint → generate → validate)까지 검증했습니다.** 다만 Windows에 설치한 kordoc은 그대로 못 쓰고, Cowork 안에서 리눅스용으로 새로 설치해야 합니다.
+
+### Cowork 설치 순서
+
+**①** 작업용 새 폴더를 하나 만들어 Cowork에 연결합니다(예: 바탕화면에 `cowork-kordoc`).
+
+**②** 그 폴더에 kordoc을 설치합니다. Cowork 대화창에 이렇게 요청하세요:
+
+```
+이 연결된 폴더 안에 kordoc을 설치해줘: npm install kordoc --omit=optional
+설치 후 npx kordoc --version 으로 확인해줘.
+```
+
+**③** **Customize → 스킬 → 추가**에서 `hwp-gen.skill` 파일을 업로드합니다.
+
+### 사용 시 주의 — kordoc 경로
+
+Cowork 샌드박스는 명령마다 환경이 초기화돼 PATH 등록이 유지되지 않습니다. 문서 생성 요청 시 이렇게 덧붙이세요:
+
+```
+find로 node_modules/.bin/kordoc 절대경로를 찾아서, kordoc 호출마다 그 절대경로를 직접 써줘.
+PATH 등록은 시도하지 마.
+```
+
+hwp-extract도 함께 쓴다면 kordoc은 한 번만 설치하면 됩니다 — 같은 엔진을 공유합니다. 자세한 배경은 `hwp-extract/INSTALL.md`의 같은 섹션을 참고하세요.
+
+Claude Code를 쓰면 이런 경로 문제 없이 전역 설치(`npm install -g kordoc`)만으로 동작합니다(무료, https://claude.com/product/claude-code).
 
 ## 필수 설치
 
