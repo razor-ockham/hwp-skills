@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.skill
 *.zip
+
+# Cowork 업로드용 번들은 배포 대상이므로 예외로 추적한다.
+!/hwp-extract.skill
+!/hwp-gen.skill

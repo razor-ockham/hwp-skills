@@ -5,7 +5,18 @@
 비개발자라면 `쉬운설명서.md`부터 읽으세요. 이 문서는 설치 단계만 상세히 다룹니다. 설치 후 사용법·주의점은 `MANUAL.md`를 보세요.
 
 이 스킬이 정상 작동하려면 아래 프로그램들이 PC에 설치되어 있어야 합니다.
-전제 환경: **Windows + Claude Code**. (핵심 기능은 Mac/Linux에서도 동작하지만, 아래 ④ 예비 경로는 Windows 전용입니다.)
+전제 환경: **Windows + Claude Code**. (핵심 기능은 Mac/Linux에서도 동작하지만, 아래 ⑤ 예비 경로는 Windows 전용입니다.)
+
+**한눈에 보기 — 무엇이 왜 필요한가**
+
+| 항목 | 필수/선택 | 없으면 안 되는 기능 |
+|---|---|---|
+| Node.js 18+ | 필수 | 전부 |
+| kordoc | 필수 | 전부 |
+| Python 3 | 필수 | 추출·비교 |
+| **lxml** | **필수** | **양식 편집(값 채우기)** |
+| pdfplumber | 선택 | PDF 추출 |
+| 한/글 + pywin32 | 선택 | .hwp 예비 추출·직접 편집 |
 
 ## Claude Desktop(Cowork)에서도 되나요?
 
@@ -24,9 +35,27 @@
 설치 후 npx kordoc --version 으로 확인해줘.
 ```
 
-`--omit=optional`은 OCR용 대용량 의존성을 빼서 가볍게 설치하는 옵션입니다(기본 변환 기능에는 영향 없음).
+`--omit=optional`은 OCR·PDF 렌더링용 대용량 의존성을 빼서 가볍게 설치하는 옵션입니다. hwp·hwpx 추출과 비교에는 영향이 없지만, **이 옵션으로 설치하면 이미지·스캔 문서 OCR은 쓸 수 없습니다.**
 
-**③ 스킬을 업로드합니다.** Cowork 왼쪽 사이드바 **Customize → 스킬 → 추가**에서 `hwp-extract.skill` 파일을 업로드합니다(hwp-gen도 쓰려면 함께).
+> **OCR(이미지·스캔 문서 글자 읽기)이 필요하면** 옵션 없이 설치하세요:
+> ```
+> 이 연결된 폴더 안에 kordoc을 설치해줘: npm install kordoc
+> ```
+> 설치 용량과 시간이 크게 늘어나는 대신 `kordoc <이미지> -o out.md` OCR 경로가 열립니다.
+
+**③ 샌드박스 안에 Python 패키지를 설치합니다.** 추출·비교 스크립트가 Python으로 동작하고, 양식 편집은 `lxml`을 씁니다. Cowork 대화창에 이렇게 요청하세요:
+
+```
+python3 -m pip install lxml
+설치 후 python3 -c "import lxml; print('ok')" 로 확인해줘.
+PDF도 다룰 거면 pdfplumber도 같이 설치해줘.
+```
+
+> 샌드박스에는 `python` 별칭이 없고 `python3`만 있는 경우가 많습니다. Claude가 `python: command not found`를 만나면 "`python` 대신 `python3`으로 실행해줘"라고 알려 주세요.
+
+**④ 스킬을 업로드합니다.** Cowork 왼쪽 사이드바 **Customize → 스킬 → 추가**에서 `hwp-extract.skill` 파일을 업로드합니다(hwp-gen도 쓰려면 함께).
+
+> `.skill` 파일은 저장소 최상위에 들어 있습니다. GitHub에서 **Code → Download ZIP**으로 받아 압축을 풀면 `hwp-extract.skill`·`hwp-gen.skill`이 바로 보입니다.
 
 ### 사용 시 주의 — kordoc 경로
 
@@ -87,10 +116,30 @@ npm install -g kordoc
   ```
   python --version
   ```
+  `python`을 쳤는데 Microsoft Store 페이지가 열리면 PATH 체크를 놓친 것입니다. 재설치하면서 "Add python.exe to PATH"를 체크하세요.
+
+### ④ lxml
+
+hwpx 양식에 값을 채우는 편집 기능(`scripts/hwpx_common.py`)이 쓰는 XML 처리 라이브러리입니다. **없으면 "양식에 값 채워줘" 요청이 `ModuleNotFoundError: No module named 'lxml'`로 실패합니다.** 읽기·비교는 이것 없이도 동작하기 때문에, 빠뜨리면 "일부만 되는" 상태가 되어 원인을 찾기 어렵습니다.
+
+```
+pip install lxml
+```
+
+- 설치 확인:
+  ```
+  python -c "import lxml; print('ok')"
+  ```
+
+필수 Python 패키지는 `requirements.txt`로도 한 번에 설치할 수 있습니다:
+
+```
+pip install -r requirements.txt
+```
 
 ## 선택 설치 (예비 경로용)
 
-### ④ 한/글(HWP) 프로그램 + pywin32 — .hwp 예비 추출·직접 편집용
+### ⑤ 한/글(HWP) 프로그램 + pywin32 — .hwp 예비 추출·직접 편집용
 
 kordoc이 어떤 이유로 .hwp 파일을 못 읽을 때 쓰는 예비 추출 경로이며, .hwp를 직접 편집(이 스킬 기본 범위 밖, `MANUAL.md` "hwp 직접 편집이 꼭 필요하다면" 참고)하려면 동일하게 필요합니다.
 **Windows + 한/글(HWP)이 설치된 PC에서만 동작합니다.** 한/글이 이미 있다면:
@@ -99,7 +148,7 @@ kordoc이 어떤 이유로 .hwp 파일을 못 읽을 때 쓰는 예비 추출 �
 pip install pywin32
 ```
 
-### ⑤ pdfplumber — PDF 추출용
+### ⑥ pdfplumber — PDF 추출용
 
 PDF 파일도 추출하려면:
 
@@ -118,8 +167,12 @@ pip install pdfplumber
 
 ## 설치 점검 요약
 
-| 확인 명령 | 기대 결과 |
-|---|---|
-| `node --version` | v18 이상 |
-| `kordoc --version` | 버전 숫자 출력 |
-| `python --version` | Python 3.x |
+| 확인 명령 | 기대 결과 | 필수 여부 |
+|---|---|---|
+| `node --version` | v18 이상 | 필수 |
+| `kordoc --version` | 버전 숫자 출력 | 필수 |
+| `python --version` | Python 3.x | 필수 |
+| `python -c "import lxml; print('ok')"` | `ok` 출력 | 필수 (양식 편집) |
+| `python -c "import pdfplumber; print('ok')"` | `ok` 출력 | 선택 (PDF 추출) |
+
+4줄까지 모두 통과해야 3대 기능(읽기·비교·채우기)이 전부 동작합니다. lxml 줄에서 실패하면 읽기·비교는 되지만 양식 편집만 실패합니다.

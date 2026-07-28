@@ -1,0 +1,11 @@
+# hwp-extract Python 의존성
+# 설치: pip install -r requirements.txt
+
+# 필수 — hwpx 양식 편집(scripts/hwpx_common.py)
+lxml
+
+# 선택 — PDF 추출 (INSTALL.md ⑥)
+# pdfplumber
+
+# 선택 — .hwp 예비 추출·직접 편집 (INSTALL.md ⑤, Windows + 한/글 설치 PC 전용)
+# pywin32

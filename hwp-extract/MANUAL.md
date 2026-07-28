@@ -11,10 +11,12 @@
 
 이 스킬은 두 환경에서 동작을 확인했습니다. **설치 방법이 다르므로** `INSTALL.md`에서 본인 환경에 맞는 절차를 따르세요.
 
-| 환경 | kordoc 설치 | 스킬 등록 | 사용 시 유의 |
-|---|---|---|---|
-| **Claude Code** | `npm install -g kordoc` (전역) | 스킬 폴더를 `~/.claude/skills/`에 복사 | 없음 — 그대로 동작 |
-| **Claude Desktop (Cowork)** | Cowork에 연결한 폴더 안에 `npm install kordoc --omit=optional` | Customize → 스킬 → 추가에서 `.skill` 업로드 | 아래 참조 |
+| 환경 | kordoc 설치 | Python 준비 | 스킬 등록 | 사용 시 유의 |
+|---|---|---|---|---|
+| **Claude Code** | `npm install -g kordoc` (전역) | Python 3 + `pip install lxml` | 스킬 폴더를 `~/.claude/skills/`에 복사 | 없음 — 그대로 동작 |
+| **Claude Desktop (Cowork)** | Cowork에 연결한 폴더 안에 `npm install kordoc --omit=optional` | 샌드박스 안에서 `python3 -m pip install lxml` | Customize → 스킬 → 추가에서 `.skill` 업로드 | 아래 참조 |
+
+`.skill` 번들은 저장소 최상위(`hwp-extract.skill`·`hwp-gen.skill`)에 들어 있습니다. GitHub에서 **Code → Download ZIP**으로 받으면 함께 내려옵니다.
 
 **Cowork 유의사항**: Cowork는 리눅스 샌드박스에서 실행되고 **명령마다 환경이 초기화**되어 PATH 등록이 유지되지 않습니다.
 
@@ -24,6 +26,8 @@
   find로 node_modules/.bin/kordoc 절대경로를 찾아서, KORDOC_BIN 환경변수로 넘겨 실행해줘.
   ```
   `KORDOC_BIN`을 지정하면 파일·작업 폴더 위치와 무관하게 항상 동작합니다.
+- 샌드박스에는 `python` 별칭 없이 `python3`만 있는 경우가 많습니다. `python: command not found`가 보이면 Claude에게 "`python3`으로 실행해줘"라고 알려 주세요.
+- Cowork 기본 설치 명령의 `--omit=optional`은 OCR·PDF 렌더링 의존성을 함께 제외합니다. **이미지·스캔 OCR을 쓰려면 옵션 없이 `npm install kordoc`으로 설치**해야 합니다.
 
 ## 1. 사용법 — 우선 이렇게 쓰세요
 
@@ -114,6 +118,10 @@ hwpx 내부 XML을 잘못 건드리면 **한글에서 파일이 아예 안 열�
 
 | 증상 | 조치 |
 |---|---|
+| `ModuleNotFoundError: No module named 'lxml'` | 양식 편집에 필요한 lxml이 없습니다. `pip install lxml`(Cowork에서는 `python3 -m pip install lxml`) 후 재시도. 읽기·비교는 lxml 없이도 되기 때문에 "일부만 되는" 증상으로 나타납니다 |
+| `ModuleNotFoundError: No module named 'pdfplumber'` | PDF 추출용 선택 패키지입니다. `pip install pdfplumber` 후 재시도 |
+| `python: command not found` (Cowork) | 샌드박스에 `python3`만 있는 경우입니다. Claude에게 `python3`으로 실행해 달라고 요청 |
+| 이미지·스캔 OCR이 안 됨 (Cowork) | `--omit=optional`로 설치하면 OCR 의존성이 빠집니다. 옵션 없이 `npm install kordoc`으로 재설치 |
 | `kordoc executable not found` | INSTALL.md ②를 다시 — `npm install -g kordoc` 후 새 터미널에서 재시도. 전역 설치가 아니라 특정 폴더에만 설치한 경우(Claude Desktop Cowork 등)에는 환경변수 `KORDOC_BIN`에 `node_modules/.bin/kordoc` 절대경로를 지정하면 위치와 무관하게 인식됩니다 |
 | 추출 결과 0단락 오류 | 파일 경로 확인(한글·공백 포함 경로는 따옴표), 파일이 다른 프로그램에서 열려 있으면 닫기 |
 | 비교 결과가 수백 건 | 두 파일 형식이 다른지 확인 — 경고 메시지 참조 |

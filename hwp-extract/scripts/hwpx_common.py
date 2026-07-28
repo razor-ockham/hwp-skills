@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # 이 파일의 원본은 skills-src\_shared\hwpx_common.py 하나뿐이다.
-# 각 스킬 scripts\ 아래 사본은 tools\pack.ps1이 패키징 시 자동 복사한 것 —
+# 각 스킬 scripts\ 아래 사본은 skills-src\tools\pack.ps1이 패키징 시 자동 복사한 것 —
 # 사본을 직접 수정하지 말 것.
+# 의존성: lxml (표준 라이브러리 아님 — hwp-extract\requirements.txt 참조).
 """
 hwpx 편집 스킬 공통 헬퍼.
 
@@ -73,12 +74,24 @@ def find_blocks(root):
 # ══════════════════════════════════════════════════════════════
 
 def get_leaves(block):
-    """block 내 leaf hp:p (자손 hp:p 없는) 리스트."""
+    """block 내 leaf hp:p (자손 hp:p 없는) 리스트.
+
+    ⚠ 맹점(실사고, 2026-07-24): 표(hp:tbl)를 포함한 문단은 그 표 안에 hp:p가
+    있어서 leaf가 아니므로 이 목록에서 통째로 빠진다. "2. 세부 내용: ①…"처럼
+    표 바로 앞뒤에 붙은 헤더/캡션이 표를 포함한 상위 문단의 run에 있는 경우,
+    이 함수만 믿고 leaf를 순회하며 본문 박스를 재작성하면 그 텍스트를 놓치고
+    옛 내용이 그대로 남는다. leaf 기반 전체 재작성 후에는 반드시
+    `block.iter(HP_T)`로 전체 run을 다시 훑어 누락이 없는지 재확인할 것
+    (`hwpx-editing-safety.md` 규칙 3 참고).
+    """
     return [p for p in block.iter(HP_P) if not p.xpath('.//hp:p', namespaces=ns)]
 
 
 def get_leaf_texts(block):
-    """block 내 leaf hp:p들의 텍스트 리스트."""
+    """block 내 leaf hp:p들의 텍스트 리스트.
+
+    ⚠ get_leaves()와 동일한 맹점 있음 — 표를 포함한 문단의 직계 텍스트는 빠진다.
+    """
     result = []
     for p in block.iter(HP_P):
         if not p.xpath('.//hp:p', namespaces=ns):

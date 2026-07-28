@@ -7,6 +7,20 @@
 | [hwp-extract](hwp-extract/) | 추출·정합형 | 기존 문서 읽기(hwp·hwpx·pdf·이미지, OCR 포함), 두 문서 비교(diff), hwpx 양식에 값 채우기, 표 서식 추출 |
 | [hwp-gen](hwp-gen/) | 생성형 | 공문·보고서·계획서·회의록 등 공공기관 스타일 hwpx 문서를 백지에서 생성, 표기법 검수 |
 
+## 0. 파일 받기
+
+GitHub 저장소 페이지에서 초록색 **Code** 버튼 → **Download ZIP** → 압축을 풉니다. 풀린 폴더(`hwp-skills-main`) 안에 아래가 모두 들어 있습니다.
+
+```
+hwp-skills-main/
+├── hwp-extract/          # Claude Code용 스킬 폴더
+├── hwp-gen/              # Claude Code용 스킬 폴더
+├── hwp-extract.skill     # Cowork 업로드용 번들
+└── hwp-gen.skill         # Cowork 업로드용 번들
+```
+
+git을 쓴다면 `git clone https://github.com/razor-ockham/hwp-skills.git` 도 됩니다. git 설치는 필수가 아닙니다.
+
 ## 시작하기 — 먼저 본인 환경을 고르세요
 
 Claude를 쓰는 방법이 두 가지고 **설치 방법이 서로 다릅니다.** 해당하는 쪽만 따라 하세요(둘 다 실제로 동작을 검증했습니다).
@@ -20,7 +34,9 @@ Claude를 쓰는 방법이 두 가지고 **설치 방법이 서로 다릅니다.
 
 ### [A] Claude Desktop — Cowork
 
-Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩니다. Windows에 설치한 kordoc은 그쪽에서 실행되지 않으므로, Cowork 안에서 따로 설치해야 합니다(내 PC의 기존 전역 설치와 간섭 없음).
+Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩니다. 
+Windows에 설치한 kordoc은 그쪽에서 실행되지 않으므로, Cowork 안에서 따로 설치해야 합니다
+(내 PC의 기존 전역 설치와 간섭 없음).
 
 1. **작업용 새 폴더**를 하나 만들어 Cowork에 연결 (기존 npm 전역 설치 폴더는 연결하지 말 것)
 2. Cowork 대화창에 요청:
@@ -28,8 +44,18 @@ Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩�
    이 연결된 폴더 안에 kordoc을 설치해줘: npm install kordoc --omit=optional
    설치 후 npx kordoc --version 으로 확인해줘.
    ```
-3. **Customize(사용자 지정) → 스킬 → 추가**에서 `hwp-extract.skill` / `hwp-gen.skill` 업로드
-4. 확인 — 문서를 올리고 "이 hwpx 요약해줘" 또는 "공문 하나 만들어줘"라고 요청
+   `--omit=optional`은 OCR·PDF 렌더링 의존성을 제외합니다. **이미지·스캔 문서 OCR이 필요하면 옵션 없이 `npm install kordoc`으로 설치**하세요(용량·시간이 크게 늘어납니다).
+3. **hwp-extract를 쓸 때만** — 샌드박스 안에 Python 패키지를 설치:
+   ```
+   python3 -m pip install lxml
+   설치 후 python3 -c "import lxml; print('ok')" 로 확인해줘.
+   PDF도 다룰 거면 pdfplumber도 같이 설치해줘.
+   ```
+   `lxml`이 없으면 양식 편집(값 채우기)만 실패합니다. 읽기·비교는 그대로 되기 때문에 원인을 찾기 어렵습니다. hwp-gen만 쓸 거면 이 단계는 필요 없습니다.
+4. **Customize(사용자 지정) → 스킬 → 추가**에서 `hwp-extract.skill` / `hwp-gen.skill` 업로드 (0절에서 받은 ZIP 최상위에 있습니다)
+5. 확인 — 문서를 올리고 "이 hwpx 요약해줘" 또는 "공문 하나 만들어줘"라고 요청
+
+> 샌드박스에는 `python` 별칭 없이 `python3`만 있는 경우가 많습니다. `python: command not found`가 보이면 "`python3`으로 실행해줘"라고 알려 주세요.
 
 **kordoc 경로 주의**: Cowork 샌드박스는 명령마다 환경이 초기화돼 PATH 등록이 유지되지 않습니다.
 
@@ -45,9 +71,21 @@ Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩�
 1. **사전 설치** (각 스킬 폴더 `INSTALL.md`에 상세)
    - Node.js 18+ — https://nodejs.org
    - kordoc — `npm install -g kordoc` (https://github.com/chrisryugj/kordoc)
-   - Python 3 (hwp-extract만) — https://www.python.org/downloads/
+   - Python 3 (hwp-extract만) — https://www.python.org/downloads/ (설치 시 "Add python.exe to PATH" 체크)
+   - lxml (hwp-extract만, 양식 편집 필수) — `pip install lxml` 또는 `pip install -r hwp-extract/requirements.txt`
 2. **스킬 설치** — 스킬 폴더(`hwp-extract`, `hwp-gen`)를 통째로 `C:\Users\<사용자>\.claude\skills\`에 복사 후 Claude Code 재시작
 3. **확인** — "hwpx 파일 읽어줘" 또는 "공문 하나 hwpx로 만들어줘"처럼 자연어로 요청
+
+설치 점검 (넷 다 값이 나와야 hwp-extract의 3대 기능이 전부 동작합니다):
+
+```
+node --version
+kordoc --version
+python --version
+python -c "import lxml; print('ok')"
+```
+
+hwp-gen만 쓸 거면 앞의 두 줄로 충분합니다.
 
 ## 처음이라면 이 순서로
 
@@ -61,6 +99,7 @@ Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩�
 ## 그 밖의 전제
 
 - Windows 기준으로 작성됨. 핵심 기능(kordoc 경로)은 Mac/Linux에서도 동작하나, hwp-extract의 예비 추출·hwp 직접 편집 경로(한/글 COM)는 Windows + 한/글 설치 PC 전용.
+- hwp-gen은 Python을 쓰지 않습니다. Node.js와 kordoc만 있으면 동작합니다.
 - 자세한 한계는 각 스킬의 `MANUAL.md` "한계점" 절 참조.
 
 ## 의존 오픈소스
@@ -70,3 +109,4 @@ Cowork는 내 PC가 아니라 **별도 리눅스 샌드박스**에서 실행됩�
 ## 저장소 관리 규칙
 
 이 저장소는 배포 스냅샷입니다. 원본 소스는 관리자 로컬(`skills-src\`)에 있으며, 갱신 시 원본에서 재복사 후 커밋합니다.
+`.skill` 번들은 `skills-src\tools\pack.ps1`로 만들어 저장소 최상위에 함께 커밋합니다(Cowork 사용자가 ZIP 하나로 끝낼 수 있도록).

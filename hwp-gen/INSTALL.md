@@ -24,6 +24,10 @@
 
 **③** **Customize → 스킬 → 추가**에서 `hwp-gen.skill` 파일을 업로드합니다.
 
+> `.skill` 파일은 저장소 최상위에 들어 있습니다. GitHub에서 **Code → Download ZIP**으로 받아 압축을 풀면 `hwp-gen.skill`·`hwp-extract.skill`이 바로 보입니다.
+
+hwp-gen은 Python을 쓰지 않으므로 샌드박스에 추가로 설치할 Python 패키지는 없습니다(hwp-extract를 함께 쓴다면 그쪽 `INSTALL.md`의 Python 단계를 따르세요).
+
 ### 사용 시 주의 — kordoc 경로
 
 Cowork 샌드박스는 명령마다 환경이 초기화돼 PATH 등록이 유지되지 않습니다. 문서 생성 요청 시 이렇게 덧붙이세요:

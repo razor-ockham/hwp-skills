@@ -7,7 +7,10 @@ description: 한글 문서(hwp·hwpx·pdf·이미지)에서 텍스트를 추출(
 
 hwp/hwpx 문서를 다루는 3가지 작업을 처리한다. 새 문서 생성은 이 스킬 범위 밖 — `hwp-gen` 스킬을 사용한다.
 
-**사전 요구**: `INSTALL.md` 참조 (Node.js 18+, kordoc, Python 3). 실행 전 `kordoc --version`으로 설치 확인. 미설치면 사용자에게 INSTALL.md 안내 후 중단.
+**사전 요구**: `INSTALL.md` 참조 (Node.js 18+, kordoc, Python 3, lxml). 실행 전 `kordoc --version`으로 설치 확인. 미설치면 사용자에게 INSTALL.md 안내 후 중단.
+
+- C절(양식 편집)은 `lxml`을 요구한다. `ModuleNotFoundError: No module named 'lxml'`이 나면 `pip install lxml`(리눅스 샌드박스는 `python3 -m pip install lxml`)을 안내한다 — A·B절은 표준 라이브러리만 쓰므로 lxml 없이도 동작한다. "일부 기능만 실패" 증상의 첫 번째 의심 대상이다.
+- 예시 명령은 `python`으로 적혀 있으나, `python: command not found`가 나는 환경(리눅스 샌드박스 다수)에서는 `python3`으로 바꿔 실행한다.
 
 **PATH에 kordoc이 안 잡히면**(`kordoc: command not found` — 특히 Claude Desktop Cowork처럼 매 명령마다 환경이 초기화되는 샌드박스에서 발생):
 
