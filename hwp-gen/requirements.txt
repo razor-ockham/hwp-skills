@@ -1,0 +1,5 @@
+# hwp-gen Python 의존성
+# 설치: pip install -r requirements.txt
+
+# 필수 — 양식 채우기(scripts/form_filler.py)
+lxml

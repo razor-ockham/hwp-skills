@@ -22,11 +22,19 @@
 설치 후 npx kordoc --version 으로 확인해줘.
 ```
 
-**③** **Customize → 스킬 → 추가**에서 `hwp-gen.skill` 파일을 업로드합니다.
+**③** 같은 폴더에 Python 패키지 `lxml`을 설치합니다. 양식에 내용을 채우는 기능이 이걸 씁니다. Cowork 대화창에 이렇게 요청하세요:
+
+```
+python3 -m pip install lxml 실행해줘.
+python3 -c "import lxml; print('ok')" 로 확인해줘.
+```
+
+> 샌드박스에는 `python`이 아니라 `python3`만 있는 경우가 많습니다. `python: command not found`가 나오면 `python3`으로 바꿔 쓰세요.
+> hwp-extract를 이미 설치했다면 `lxml`은 이미 깔려 있습니다 — 같은 패키지를 함께 씁니다.
+
+**④** **Customize → 스킬 → 추가**에서 `hwp-gen.skill` 파일을 업로드합니다.
 
 > `.skill` 파일은 저장소 최상위에 들어 있습니다. GitHub에서 **Code → Download ZIP**으로 받아 압축을 풀면 `hwp-gen.skill`·`hwp-extract.skill`이 바로 보입니다.
-
-hwp-gen은 Python을 쓰지 않으므로 샌드박스에 추가로 설치할 Python 패키지는 없습니다(hwp-extract를 함께 쓴다면 그쪽 `INSTALL.md`의 Python 단계를 따르세요).
 
 ### 사용 시 주의 — kordoc 경로
 
@@ -71,6 +79,36 @@ npm install -g kordoc
 
 hwp-extract 스킬을 이미 설치했다면 ①·②는 이미 끝나 있습니다 — 같은 엔진을 공유합니다.
 
+### ③ Python 3
+
+기존 hwpx 양식에 내용을 채우는 기능(`scripts/form_filler.py`)이 Python으로 동작합니다. 백지에서 새로 만드는 기능만 쓴다면 없어도 되지만, 기본 양식으로 작성하는 경로가 막힙니다.
+
+- 다운로드: https://www.python.org/downloads/
+- **설치 첫 화면에서 "Add python.exe to PATH"를 반드시 체크하세요.** 이걸 놓치면 `python`을 입력했을 때 Microsoft Store가 열리고 명령이 실행되지 않습니다.
+- 설치 확인:
+  ```
+  python --version
+  ```
+
+### ④ lxml
+
+`form_filler.py`가 hwpx의 XML을 다루는 데 쓰는 라이브러리입니다. **표준 라이브러리가 아니라 별도 설치가 필요합니다.**
+
+```
+pip install lxml
+```
+
+- 설치 확인:
+  ```
+  python -c "import lxml; print('ok')"
+  ```
+  `ok`가 나오면 성공입니다.
+- 이 폴더의 `requirements.txt`로 한 번에 설치할 수도 있습니다:
+  ```
+  pip install -r requirements.txt
+  ```
+- hwp-extract 스킬을 이미 설치했다면 `lxml`은 이미 깔려 있습니다.
+
 ## 스킬 설치 (Claude Code)
 
 1. 이 `hwp-gen` 폴더 전체를 아래 경로에 복사합니다:
@@ -82,7 +120,11 @@ hwp-extract 스킬을 이미 설치했다면 ①·②는 이미 끝나 있습니
 
 ## 설치 점검 요약
 
-| 확인 명령 | 기대 결과 |
-|---|---|
-| `node --version` | v18 이상 |
-| `kordoc --version` | 버전 숫자 출력 |
+| 확인 명령 | 기대 결과 | 필수 여부 |
+|---|---|---|
+| `node --version` | v18 이상 | 필수 |
+| `kordoc --version` | 버전 숫자 출력 | 필수 |
+| `python --version` | 3.x 출력 | 양식 채우기에 필수 |
+| `python -c "import lxml; print('ok')"` | `ok` | 양식 채우기에 필수 |
+
+`python`·`lxml`이 없으면 백지 생성(kordoc 프리셋)은 되지만, 기본 양식이나 지정 양식에 채우는 기능은 `ModuleNotFoundError`로 실패합니다.
