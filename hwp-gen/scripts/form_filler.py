@@ -1291,6 +1291,10 @@ def remove_own_lineseg_upward(t):
 
 
 def main(argv=None):
+    # 한글 Windows 기본 콘솔(cp949)은 '—' 같은 글자를 못 찍어 저장 뒤에 오류로 끝난다.
+    # 못 찍는 글자는 '?'로 바꿔 출력이 실행 결과를 깨지 않게 한다.
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(errors='replace')
     ap = argparse.ArgumentParser(description='양식 견본 기반 hwpx 채우기')
     sub = ap.add_subparsers(dest='cmd', required=True)
 
