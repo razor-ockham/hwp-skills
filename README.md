@@ -5,7 +5,7 @@
 | 스킬 | 유형 | 하는 일 |
 |---|---|---|
 | [hwp-extract](hwp-extract/) | 추출·정합형 | 기존 문서 읽기(hwp·hwpx·pdf·이미지, OCR 포함), 두 문서 비교(diff), hwpx 양식에 값 채우기, 표 서식 추출 |
-| [hwp-gen](hwp-gen/) | 생성형 | 공문·보고서·계획서·회의록 등 공공기관 스타일 hwpx 문서 생성 — 기본 업무용 양식·지정 양식·백지 3가지 경로, 표기법 검수 |
+| [hwp-gen](hwp-gen/) | 생성형 | 공문·보고서·계획서·회의록 등 공공기관 스타일 hwpx 문서 생성 — 원내 서식 4종(기안문, 보고서 1쪽형·표지형, 보도자료)·지정 양식·백지 3가지 경로, 표기법 검수 |
 
 ## 0. 파일 받기
 
@@ -14,7 +14,7 @@ GitHub 저장소 페이지에서 초록색 **Code** 버튼 → **Download ZIP** 
 ```
 hwp-skills-main/
 ├── hwp-extract/          # Claude Code용 스킬 폴더
-├── hwp-gen/              # Claude Code용 스킬 폴더 (기본 양식 assets/ 포함)
+├── hwp-gen/              # Claude Code용 스킬 폴더 (원내 서식 4종 assets/ 포함)
 ├── hwp-extract.skill     # Cowork 업로드용 번들
 └── hwp-gen.skill         # Cowork 업로드용 번들
 ```
@@ -102,7 +102,7 @@ python -c "import lxml; print('ok')"
 
 - Windows 기준으로 작성됨. 핵심 기능(kordoc 경로)은 Mac/Linux에서도 동작하나, hwp-extract의 예비 추출·hwp 직접 편집 경로(한/글 COM)는 Windows + 한/글 설치 PC 전용.
 - hwp-gen의 백지 생성 경로는 Node.js와 kordoc만 있으면 동작합니다. 양식에 채우는 경로는 Python 3 + lxml이 추가로 필요합니다.
-- hwp-gen에는 기본 업무용 양식(`hwp-gen/assets/원내업무용.hwpx`)이 들어 있습니다. 양식을 따로 지정하지 않으면 이 양식으로 작성되고, 다른 양식을 주면 그 양식의 서식을 그대로 씁니다.
+- hwp-gen에는 원내 서식 4종이 들어 있습니다: 기안문(`assets/기안문.hwpx`), 보고서 1쪽형·표지형(`assets/원내업무용.hwpx`, 표지 유무만 다름), 보도자료(`assets/보도자료.hwpx`). 양식을 따로 지정하지 않으면 이 4종 중 문서에 맞는 것으로 작성되고, 다른 양식을 주면 그 양식의 서식을 그대로 씁니다.
 - 자세한 한계는 각 스킬의 `MANUAL.md` "한계점" 절 참조.
 
 ## 의존 오픈소스
